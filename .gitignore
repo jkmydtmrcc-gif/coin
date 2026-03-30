@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.db
+.env
+backend/.env
+frontend/node_modules/
+frontend/dist/
+.venv/
+venv/
+*.log
+.DS_Store
+*.tsbuildinfo

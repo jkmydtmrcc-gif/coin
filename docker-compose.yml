@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:////data/memeguard.db
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      # Secrets: provide via .env or compose overrides (never commit real keys)
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      BIRDEYE_API_KEY: ${BIRDEYE_API_KEY:-}
+      SOLANA_PRIVATE_KEY: ${SOLANA_PRIVATE_KEY:-}
+      SOLANA_RPC_URL: ${SOLANA_RPC_URL:-https://api.mainnet-beta.solana.com}
+      DRY_RUN_SWAPS: ${DRY_RUN_SWAPS:-true}
+    volumes:
+      - mg_sqlite:/data
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
+volumes:
+  mg_sqlite:
